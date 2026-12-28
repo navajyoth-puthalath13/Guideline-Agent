@@ -1,55 +1,109 @@
+<div align="center">
+
+<a href="docs/demo.mp4"><img src="docs/demo.gif" alt="Demo: a pull request removes an image's alt text, the Accessibility Review check fails, and the agent's comment lists the issue, its location, a suggested fix and the WCAG reference." width="840" /></a>
+
 # Guideline Agent
 
-An accessibility reviewer for GitHub pull requests. It checks the changed UI files, posts its findings as one PR comment with WCAG references and suggested fixes, and fails the check when it finds an issue.
+**An AI reviewer that catches accessibility issues in your pull requests and explains how to fix them.**
 
-[![Demo: a pull request removes an image's alt text, the Accessibility Review check fails, and the agent's comment lists the issue, its location, a suggested fix and the WCAG reference.](docs/demo.gif)](docs/demo.mp4)
+[![Demo](https://img.shields.io/badge/Demo-Watch_video-2563EB?style=flat-square)](docs/demo.mp4)
+&nbsp;[![Setup](https://img.shields.io/badge/Setup-5_steps-111827?style=flat-square)](#set-it-up-in-your-repository)
+&nbsp;[![Runs on](https://img.shields.io/badge/Runs_on-GitHub_Actions-7C3AED?style=flat-square&logo=githubactions&logoColor=white)](.github/workflows/accessibility-review.yml)
+&nbsp;[![License](https://img.shields.io/badge/License-MIT-16A34A?style=flat-square)](LICENSE)
 
-[Watch the full video](docs/demo.mp4) (35 seconds, no sound)
+</div>
 
-### What the video shows
+---
 
-The agent reviews a real pull request in a portfolio site's repository. The pull request breaks accessibility on purpose: it removes the `alt` text from the main image on the home page.
+Guideline Agent runs on GitHub Actions. When a pull request is opened or updated, it checks the changed UI files, posts its findings in **one comment** with WCAG references and suggested fixes, and fails the check if it finds an issue.
 
-1. **The pull request is opened.** Its description explains the deliberate mistake.
-2. **The check fails.** The **Accessibility Review** check turns red after 29 seconds, while the site's other checks pass.
-3. **The agent comments.** The comment is marked **Needs attention** and reports one medium-severity issue.
-4. **The comment explains the issue.** It gives the file and line (`components/Hero/Pegboard.tsx:115`), what is wrong, a suggested fix and the WCAG rule (1.1.1 Non-text Content).
-5. **The next steps are listed.** Fix the issue and push again. The review re-runs and updates the same comment.
+## 🔗 Links
 
-## What it does
+- **[Demo video](docs/demo.mp4)**: 35 seconds, no sound
+- **[Setup](#set-it-up-in-your-repository)**: add it to your own repository
+- **[Run it locally](#run-it-locally)**: review files from your terminal
+- **[Troubleshooting](#troubleshooting)**: what to do if a review is skipped
 
-When a pull request is opened or updated, the agent:
+## What the video shows
 
-1. Gets the list of changed files.
-2. Runs the recommended [`eslint-plugin-jsx-a11y`](https://github.com/jsx-eslint/eslint-plugin-jsx-a11y) rules on JavaScript and TypeScript files.
-3. Sends the changed UI files and the ESLint results to an AI model, which looks for problems static rules miss and explains who they affect.
-4. Posts one comment on the pull request, and updates that same comment on every push.
-5. Fails the check if there are findings.
+The agent reviews a real pull request that removes the `alt` text from an image on purpose:
 
-It never edits files, commits or pushes code.
+1. A pull request is opened with the mistake in it.
+2. The **Accessibility Review** check fails.
+3. The agent comments with the file and line, what is wrong, how to fix it and the WCAG rule.
+4. After a fix is pushed, the review runs again and updates the same comment.
 
-The AI layer reviews `.tsx`, `.jsx`, `.vue`, `.svelte`, `.html`, `.css`, `.scss`, `.md` and `.mdx` files. Draft pull requests are skipped.
+## How it works
 
-## Install in your repository
+Each review has two parts. The recommended [`eslint-plugin-jsx-a11y`](https://github.com/jsx-eslint/eslint-plugin-jsx-a11y) rules catch common mistakes in JavaScript and TypeScript files. An AI model then looks for problems those rules miss and explains who they affect.
 
-You need a GitHub repository with Actions enabled and an API key from [Groq](https://console.groq.com/keys) or [OpenAI](https://platform.openai.com/api-keys).
+The AI reviews `.tsx`, `.jsx`, `.vue`, `.svelte`, `.html`, `.css`, `.scss`, `.md` and `.mdx` files. The agent never edits files, commits or pushes code.
 
-### 1. Add the workflow
+## 🛠️ Tech Stack
 
-Run this from the root of the repository you want reviewed:
+- **TypeScript** and **Node.js**: the agent itself
+- **ESLint** with **eslint-plugin-jsx-a11y**: rule-based checks
+- **Groq** or **OpenAI**: AI review
+- **Octokit**: reads the pull request
+- **Zod**: checks the AI's response format
+- **GitHub Actions**: runs the review and posts the comment
+
+## Set it up in your repository
+
+You need a GitHub repository with Actions enabled, and permission to change its settings. You don't need to clone this repository or install a package.
+
+### 1. Get an API key
+
+Create a key at [console.groq.com/keys](https://console.groq.com/keys) and copy it. To use OpenAI instead, see [Use OpenAI](#use-openai).
+
+### 2. Save the key in your repository
+
+1. Open your repository on GitHub.
+2. Go to **Settings → Secrets and variables → Actions**.
+3. Select **New repository secret**.
+4. Enter `GROQ_API_KEY` as the name, paste your key as the secret, and save.
+
+Never put the key in a file you commit. You don't need to add `GITHUB_TOKEN`, because GitHub provides it.
+
+### 3. Copy the workflow
+
+In a terminal, go to the main folder of your project and run:
 
 ```bash
+git checkout -b add-accessibility-review
 mkdir -p .github/workflows
 curl -fsSL https://raw.githubusercontent.com/navajyoth-puthalath13/Guideline-Agent/main/.github/workflows/accessibility-review.yml -o .github/workflows/accessibility-review.yml
 ```
 
-The workflow downloads and builds the agent on each run, so there is no package to add to your project.
+You can also create `.github/workflows/accessibility-review.yml` yourself and paste in [this file](.github/workflows/accessibility-review.yml). It works without any edits.
 
-### 2. Add your API key
+### 4. Push it and open a pull request
 
-In your repository, go to **Settings → Secrets and variables → Actions → New repository secret** and add `GROQ_API_KEY`.
+```bash
+git add .github/workflows/accessibility-review.yml
+git commit -m "Add accessibility review"
+git push -u origin add-accessibility-review
+```
 
-To use OpenAI, add `OPENAI_API_KEY` instead. Then open the workflow file, find the **Run accessibility review agent** step and change its `env`:
+Open a pull request from that branch on GitHub, then merge it. New pull requests will now be reviewed. Pull requests that were already open need to be updated with your main branch first.
+
+### 5. Check that it works
+
+Open a test pull request that removes the `alt` from an image in a `.jsx` or `.tsx` file. When the run finishes, you should see a comment like the one in the video:
+
+| Comment status | Meaning | Check |
+| --- | --- | --- |
+| Passed | No issues found | Passes |
+| Needs attention | At least one issue found | Fails |
+| Skipped | The review did not run, often because of an API key or model error | Passes |
+
+A skipped review still shows a green check, so read the comment. If yours says **Skipped**, see [Troubleshooting](#troubleshooting). Draft pull requests are not reviewed.
+
+### Optional changes
+
+#### Use OpenAI
+
+Save your [OpenAI key](https://platform.openai.com/api-keys) as a secret named `OPENAI_API_KEY`. Then open the workflow file, find the **Run accessibility review agent** step and change its `env`:
 
 ```diff
 -          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -58,21 +112,10 @@ To use OpenAI, add `OPENAI_API_KEY` instead. Then open the workflow file, find t
 +          OPENAI_MODEL: gpt-4.1-mini
 ```
 
-`GITHUB_TOKEN` is provided by Actions. You don't need to create it.
+#### Choose whether issues block merging
 
-### 3. Open a pull request
-
-Commit the workflow and open a pull request that changes a UI file. To see a finding, remove the `alt` from an image. The **Accessibility Review** comment appears when the run finishes.
-
-| Comment status | Meaning | Check |
-| --- | --- | --- |
-| Passed | No issues found | Passes |
-| Needs attention | At least one issue found | Fails |
-| Skipped | The review did not run, often because of an API key or model error | Passes |
-
-A skipped review still shows a green check, so read the comment before relying on it.
-
-To stop a failed check from being merged, make `a11y-review` a required status check in your branch protection rules. To make reviews advisory, delete the **Fail PR check if accessibility issues were found** step.
+- **Block merging:** make `a11y-review` a required status check in your branch protection rules.
+- **Only comment:** delete the **Fail PR check if accessibility issues were found** step from the workflow file.
 
 ## Run it locally
 
