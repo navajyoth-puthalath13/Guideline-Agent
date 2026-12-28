@@ -1,23 +1,52 @@
+<div align="center">
+
+<a href="docs/demo.mp4"><img src="docs/demo.gif" alt="Demo: a pull request removes an image's alt text, the Accessibility Review check fails, and the agent's comment lists the issue, its location, a suggested fix and the WCAG reference." width="840" /></a>
+
 # Guideline Agent
 
-An accessibility reviewer for GitHub pull requests. It checks the changed UI files, posts its findings as one PR comment with WCAG references and suggested fixes, and fails the check when it finds an issue.
+**An AI reviewer that catches accessibility issues in your pull requests and explains how to fix them.**
 
-[![Demo: a pull request removes an image's alt text, the Accessibility Review check fails, and the agent's comment lists the issue, its location, a suggested fix and the WCAG reference.](docs/demo.gif)](docs/demo.mp4)
+[![Demo](https://img.shields.io/badge/Demo-Watch_video-2563EB?style=flat-square)](docs/demo.mp4)
+&nbsp;[![Setup](https://img.shields.io/badge/Setup-5_steps-111827?style=flat-square)](#set-it-up-in-your-repository)
+&nbsp;[![Runs on](https://img.shields.io/badge/Runs_on-GitHub_Actions-7C3AED?style=flat-square&logo=githubactions&logoColor=white)](.github/workflows/accessibility-review.yml)
+&nbsp;[![License](https://img.shields.io/badge/License-MIT-16A34A?style=flat-square)](LICENSE)
 
-[Watch the full video](docs/demo.mp4) (35 seconds, no sound)
+</div>
 
-## About
+---
 
-The video shows the agent reviewing a real pull request that removes the `alt` text from an image on purpose:
+Guideline Agent runs on GitHub Actions. When a pull request is opened or updated, it checks the changed UI files, posts its findings in **one comment** with WCAG references and suggested fixes, and fails the check if it finds an issue.
+
+## 🔗 Links
+
+- **[Demo video](docs/demo.mp4)**: 35 seconds, no sound
+- **[Setup](#set-it-up-in-your-repository)**: add it to your own repository
+- **[Run it locally](#run-it-locally)**: review files from your terminal
+- **[Troubleshooting](#troubleshooting)**: what to do if a review is skipped
+
+## What the video shows
+
+The agent reviews a real pull request that removes the `alt` text from an image on purpose:
 
 1. A pull request is opened with the mistake in it.
 2. The **Accessibility Review** check fails.
 3. The agent comments with the file and line, what is wrong, how to fix it and the WCAG rule.
 4. After a fix is pushed, the review runs again and updates the same comment.
 
-Behind that comment are two checks. The recommended [`eslint-plugin-jsx-a11y`](https://github.com/jsx-eslint/eslint-plugin-jsx-a11y) rules catch common mistakes in JavaScript and TypeScript files. An AI model then looks for problems those rules miss and explains who they affect.
+## How it works
+
+Each review has two parts. The recommended [`eslint-plugin-jsx-a11y`](https://github.com/jsx-eslint/eslint-plugin-jsx-a11y) rules catch common mistakes in JavaScript and TypeScript files. An AI model then looks for problems those rules miss and explains who they affect.
 
 The AI reviews `.tsx`, `.jsx`, `.vue`, `.svelte`, `.html`, `.css`, `.scss`, `.md` and `.mdx` files. The agent never edits files, commits or pushes code.
+
+## 🛠️ Tech Stack
+
+- **TypeScript** and **Node.js**: the agent itself
+- **ESLint** with **eslint-plugin-jsx-a11y**: rule-based checks
+- **Groq** or **OpenAI**: AI review
+- **Octokit**: reads the pull request
+- **Zod**: checks the AI's response format
+- **GitHub Actions**: runs the review and posts the comment
 
 ## Set it up in your repository
 
