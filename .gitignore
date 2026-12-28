@@ -1,6 +1,21 @@
+# Dependencies and build output
 node_modules
 dist
-.env
-.DS_Store
 coverage
+
+# API keys and personal settings (.env.example is the shared template)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# System and editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Local test files and reports
+dummy-a11y-test.tsx
 PatientActionsMenu.tsx
+accessibility-review.json
