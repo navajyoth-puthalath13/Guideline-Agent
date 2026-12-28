@@ -45,29 +45,11 @@ curl -fsSL https://raw.githubusercontent.com/navajyoth-puthalath13/Guideline-Age
 
 The workflow downloads and builds the agent on each run, so there is no package to add to your project.
 
-### 2. Update two lines
-
-Open the new file and find the **Run accessibility review agent** step.
-
-Change the model. Groq has shut down the one in the file:
-
-```diff
--          OPENAI_MODEL: llama-3.3-70b-versatile
-+          OPENAI_MODEL: openai/gpt-oss-120b
-```
-
-Run the agent from your repository root. Without this it cannot read your files, so the ESLint checks find nothing and the AI sees only the diff:
-
-```diff
--          npm start --silent > accessibility-review.json
-+          (cd "$GITHUB_WORKSPACE" && node .github/actions/a11y-agent/dist/cli.js) > accessibility-review.json
-```
-
-### 3. Add your API key
+### 2. Add your API key
 
 In your repository, go to **Settings → Secrets and variables → Actions → New repository secret** and add `GROQ_API_KEY`.
 
-To use OpenAI, add `OPENAI_API_KEY` instead and change the step's `env`:
+To use OpenAI, add `OPENAI_API_KEY` instead. Then open the workflow file, find the **Run accessibility review agent** step and change its `env`:
 
 ```diff
 -          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -78,7 +60,7 @@ To use OpenAI, add `OPENAI_API_KEY` instead and change the step's `env`:
 
 `GITHUB_TOKEN` is provided by Actions. You don't need to create it.
 
-### 4. Open a pull request
+### 3. Open a pull request
 
 Commit the workflow and open a pull request that changes a UI file. To see a finding, remove the `alt` from an image. The **Accessibility Review** comment appears when the run finishes.
 
@@ -194,7 +176,6 @@ The agent prints JSON. This example is shortened:
 | Comment says **Skipped** | Open the run in the **Actions** tab and read the **Run accessibility review agent** step. |
 | `401 Invalid API Key` | The key is wrong or expired. Create a new one and update the repository secret. |
 | Model not found or decommissioned | Set `OPENAI_MODEL` to a model your provider [currently supports](https://console.groq.com/docs/models). |
-| No ESLint findings on a pull request | Check that you made the second edit in [step 2](#2-update-two-lines). |
 | No comment on a pull request from a fork | GitHub does not give fork pull requests your secrets or write access, so the review cannot run. |
 
 ## Limitations
